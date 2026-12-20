@@ -1,0 +1,321 @@
+<!doctype html><html lang="da"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toms Garage | Supabase + filimport v1.9.5</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{font:15px 'Segoe UI',Arial,sans-serif;color:#eaf0f8;background:#101827}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #ffd17a;outline-offset:2px}.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}aside{background:#162236;padding:24px 14px;border-right:1px solid #34455e}.brand{font-size:26px;font-weight:400;padding:7px 12px 28px;color:#f3f5f9}.brand span{color:#e9bb6e}.nav{width:100%;display:block;text-align:left;border:0;background:none;color:#c4d0e1;padding:13px;border-radius:9px;margin:3px 0}.nav:hover,.nav.active{background:#30435e;color:#fff}main{width:100%;max-width:1500px;margin:0 auto;padding:30px 38px}header,.bar,.actions,.tabs,.tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}header{margin-bottom:26px}.actions,.tabs,.tools{justify-content:flex-start;margin-bottom:16px}h1{font-size:29px;margin:0}h2{font-size:20px;margin:0 0 15px}h3{font-size:17px;margin:8px 0}p,.muted{color:#b4c3d7}.hint{font-size:12px;color:#b4c3d7}.button{padding:10px 14px;background:#283a53;border:1px solid #475c78;border-radius:8px;color:#fff}.button.primary{background:#e7b964;border-color:#e7b964;color:#172334;font-weight:700}.button.danger{border-color:#a95760;color:#ffd0dc}.button:disabled{opacity:.5;cursor:not-allowed}.button:hover:not(:disabled){filter:brightness(1.13)}.small{padding:7px 10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}.stat,.panel,.card{background:#1b293e;border:1px solid #354a64;border-radius:13px}.stat,.panel{padding:19px}.stat b{display:block;font-size:27px;margin:8px 0}.panel{margin-bottom:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}.card{overflow:hidden}.cover,.nocover{height:153px;width:100%;object-fit:cover;background:#263a52}.nocover{font-size:46px;display:grid;place-items:center}.body{padding:14px}.id,.hint{color:#abbbd0}.id{font-size:12px}.tag{display:inline-block;background:#344d70;color:#e2eeff;border-radius:7px;padding:5px 8px;font-size:12px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1}.field{margin-bottom:9px}label{display:block;color:#ced9e8;font-size:13px;margin-bottom:6px}input,select,textarea{width:100%;padding:10px;color:#fff;background:#111f32;border:1px solid #4c5e79;border-radius:8px}textarea{min-height:90px;resize:vertical}.tools input{max-width:350px}.tools select{max-width:200px}.notice{border-left:3px solid #e9bc69;background:#382e22;color:#fae2b2;padding:12px;margin:15px 0;border-radius:7px}.thumbs{display:flex;flex-wrap:wrap;gap:9px}.thumb{position:relative}.thumb img{height:110px;width:130px;object-fit:cover;border-radius:8px}.thumb button{position:absolute;top:3px;right:3px;background:#9a3948;color:#fff;border:0;border-radius:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;min-width:680px;width:100%}th,td{text-align:left;padding:11px;border-bottom:1px solid #3e506a;font-size:13px;vertical-align:top}th{color:#c7d5e6}.empty{padding:46px 12px;text-align:center;border:1px dashed #596b85;border-radius:12px;color:#becce0}.foot{margin-top:24px;color:#91a2b7;font-size:12px}#topAction[hidden]{display:none} .preview{text-wrap:wrap;white-space:pre-wrap;background:#101d31;border:1px solid #415573;border-radius:9px;padding:18px;color:#f0f3fa;line-height:1.6}.info{font-size:13px;color:#ecbd6b}@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:flex;flex-wrap:wrap;gap:5px;padding:10px}.brand{width:100%;padding:8px}.nav{width:auto}main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:530px){.row,.stats{grid-template-columns:1fr}}
+</style></head><body><div class="layout"><aside><div class="brand">Toms <span>Garage</span></div><button class="nav active" data-view="dashboard">▦ Overblik</button><button class="nav" data-view="garage">🚗 Garagen</button><button class="nav" data-view="edit">＋ Tilføj modelbil</button><button class="nav" data-view="sales">🤝 Handler</button><button class="nav" data-view="buyers">👥 Køberkartotek</button><button class="nav" data-view="settings">⚙ Indstillinger</button></aside><main><header><div><h1 id="title">Overblik</h1><p id="subtitle">Din digitale modelbilsgarage</p></div><button class="button primary" id="topAction">+ Tilføj modelbil</button></header><div id="content"></div><div class="foot" id="appFooter">Toms Garage – version 1.9.5</div></main></div><input type="file" id="importFile" accept="application/json" hidden>
+<script>
+(()=>{'use strict';
+const $=q=>document.querySelector(q),area=$('#content');const clean=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=v=>Number(v||0).toLocaleString('da-DK',{maximumFractionDigits:2})+' kr.';
+const statuses=['I samlingen','Klar til salg','Annonceret','Reserveret','Solgt'];const carFields=[['itemNumber','Varenummer'],['make','Bilmærke'],['model','Model'],['year','Årgang'],['scale','Skala'],['manufacturer','Modelbilproducent'],['series','Serie'],['color','Farve'],['edition','Udgave'],['countryOfOrigin','Produktland'],['condition','Stand, modelbil'],['baseCondition','Stand, sokkel'],['boxCondition','Stand, æske'],['materials','Materialer']];const saleFields=['buyer','contact','askPrice','price','date','channel','delivery','paid','note'];const buyerFields=['name','mobile','email','address'];
+// Udfyld projektets URL og publicerbare (anon/publishable) nøgle fra Supabase Project Settings → API.
+// Brug ALDRIG service_role- eller secret-nøgler i en HTML-fil.
+const SUPABASE_URL = 'https://zpxqnxeqetzimurwdrre.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Yj1xArVxuYOF836CNZHsBA_9NRAzPCz';
+let client;
+const col = {
+  itemNumber:'item_number', make:'make', model:'model', year:'year', scale:'scale',
+  manufacturer:'manufacturer', series:'series', color:'color', condition:'condition',
+  baseCondition:'base_condition', boxCondition:'box_condition', materials:'materials',
+  edition:'edition', countryOfOrigin:'country_of_origin', evidence:'evidence', reference:'reference', status:'status',
+  location:'location', concerns:'concerns', notes:'notes'
+};
+function check(result) {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+function connect() {
+  if (!window.supabase?.createClient) throw Error('Supabase-biblioteket blev ikke indlæst. Kontrollér internetforbindelsen.');
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) ||
+      !SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_'))
+    throw Error('Indsæt SUPABASE_URL og SUPABASE_PUBLISHABLE_KEY i HTML-filen, før appen startes.');
+  client = window.supabase.createClient(SUPABASE_URL.replace(/\/$/, ''), SUPABASE_PUBLISHABLE_KEY);
+}
+async function allRows(table, order='id', pageSize=500) {
+  const rows=[];
+  for (let from=0;;from+=pageSize) {
+    const batch=check(await client.from(table).select('*').order(order,{ascending:true}).range(from,from+pageSize-1));
+    rows.push(...batch);
+    if (batch.length<pageSize) return rows;
+  }
+}
+function fromCar(r) {
+  const c={id:r.id,ask:Number(r.ask||0),created:r.created_at,updated:r.updated_at,images:[]};
+  for (const [key,column] of Object.entries(col)) c[key]=r[column]??'';
+  return c;
+}
+function toCar(c) {
+  const row={id:c.id,ask:Number(c.ask||0),created_at:c.created||new Date().toISOString(),updated_at:c.updated||new Date().toISOString()};
+  for (const [key,column] of Object.entries(col)) row[column]=c[key]??'';
+  return row;
+}
+function fromSale(r) {
+  return {id:r.id,carId:r.car_id,buyerId:r.buyer_id||null,carName:r.car_name||'',
+    itemNumber:r.item_number||'',buyer:r.buyer||'',contact:r.contact||'',
+    askPrice:Number(r.ask_price||0),price:Number(r.price||0),date:r.sale_date,
+    channel:r.channel||'',delivery:r.delivery||'',paid:r.paid||'',note:r.note||''};
+}
+function toSale(s) {
+  return {id:s.id,car_id:s.carId,buyer_id:s.buyerId||null,car_name:s.carName||'',
+    item_number:s.itemNumber||'',buyer:s.buyer||'',contact:s.contact||'',
+    ask_price:Number(s.askPrice||0),price:Number(s.price||0),sale_date:s.date,
+    channel:s.channel||'Marketplace',delivery:s.delivery||'Ikke angivet',
+    paid:s.paid||'Betalt',note:s.note||''};
+}
+function buyerRow(b) { return {id:b.id,name:b.name,mobile:b.mobile||'',email:b.email||'',address:b.address||''}; }
+async function getSettings(){
+ const rows=check(await client.from('app_settings').select('id,next_id').eq('id',1).limit(2));
+ if(rows.length!==1)throw Error('app_settings returnerede '+rows.length+' rækker. Kontrollér RLS og rettigheder.');
+ return Number(rows[0].next_id);
+}
+async function read() {
+  // Hent HELE databasen, også når en tabel rummer mere end Supabases standard på 1.000 rækker.
+  const [cars,buyers,sales,photos,settings]=await Promise.all([
+    allRows('cars'),allRows('buyers'),allRows('sales'),allRows('car_images','id',100),
+    getSettings()
+  ]);
+  const mappedCars=cars.map(fromCar),byId=new Map(mappedCars.map(c=>[c.id,c]));
+  for (const image of photos.sort((a,b)=>a.car_id.localeCompare(b.car_id)||a.position-b.position)) {
+    const car=byId.get(image.car_id);
+    if (car) car.images.push(image.image_data);
+  }
+  state={cars:mappedCars,buyers:buyers.map(b=>({...b})),sales:sales.map(fromSale),nextId:settings};
+}
+async function claimCarNumber() {
+  // Optimistisk tæller: to samtidige browsere må ikke få samme TG-ID.
+  for (let tries=0;tries<15;tries++) {
+    const n=await getSettings();
+    const updated=check(await client.from('app_settings').update({next_id:Number(n)+1})
+      .eq('id',1).eq('next_id',n).select('next_id'));
+    if (updated.length) return Number(n);
+  }
+  throw Error('Kunne ikke reservere et nyt bilnummer. Prøv igen.');
+}
+async function putImages(carId,photos) {
+  // Separate requests undgår meget store JSON-payloads ved flere base64-billeder.
+  for (let i=0;i<photos.length;i++)
+    check(await client.from('car_images').insert({car_id:carId,position:i,image_data:photos[i]}));
+}
+async function writeCar(car,oldCar) {
+  if (!oldCar) {
+    const n=await claimCarNumber();
+    car.id='TG-'+String(n).padStart(4,'0');
+    try {
+      check(await client.from('cars').insert(toCar(car)));
+      await putImages(car.id,car.images||[]);
+    } catch(error) {
+      // Ryd op, hvis et billede ikke kunne gemmes efter oprettelse af bilen.
+      try { check(await client.from('cars').delete().eq('id',car.id)); } catch(_) {}
+      throw error;
+    }
+  } else {
+    check(await client.from('cars').update(toCar(car)).eq('id',car.id));
+    if (JSON.stringify(car.images||[])!==JSON.stringify(oldCar.images||[])) {
+      check(await client.from('car_images').delete().eq('car_id',car.id));
+      try { await putImages(car.id,car.images||[]); }
+      catch (error) {
+        try {
+          check(await client.from('car_images').delete().eq('car_id',car.id));
+          await putImages(car.id,oldCar.images||[]);
+        } catch (_) {}
+        throw error;
+      }
+    }
+  }
+}
+async function removeCar(id) {
+  // FK ON DELETE CASCADE fjerner også car_images og sales for bilen.
+  check(await client.from('cars').delete().eq('id',id));
+}
+async function resolveBuyer(name,contact,preferredId) {
+  let b=preferredId?state.buyers.find(b=>b.id===preferredId):null;
+  if (!b) b=state.buyers.find(b=>norm(b.name)===norm(name));
+  if (b) return {buyerId:b.id,buyer:b.name,contact:b.mobile||contact||''};
+  if (!norm(name)) throw Error('Køberens navn skal udfyldes.');
+  const fresh={id:newBuyerId(),name,mobile:contact||'',email:'',address:''};
+  check(await client.from('buyers').insert(buyerRow(fresh)));
+  return {buyerId:fresh.id,buyer:fresh.name,contact:fresh.mobile};
+}
+async function createSale(s,preferredId,previousStatus) {
+  const linked=await resolveBuyer(s.buyer,s.contact,preferredId);
+  Object.assign(s,linked);
+  // Bilen må kun kunne sælges, hvis den stadig har den status, skærmen viser.
+  const changed=check(await client.from('cars').update({status:'Solgt',updated_at:new Date().toISOString()})
+    .eq('id',s.carId).eq('status',previousStatus).select('id'));
+  if (!changed.length) throw Error('Bilens status blev ændret af en anden bruger. Indlæs data og prøv igen.');
+  try { check(await client.from('sales').insert(toSale(s))); }
+  catch(error) {
+    try { check(await client.from('cars').update({status:previousStatus}).eq('id',s.carId).eq('status','Solgt')); } catch(_) {}
+    throw error;
+  }
+}
+async function changeSale(s) {
+  const linked=await resolveBuyer(s.buyer,s.contact,
+    state.buyers.some(b=>b.id===s.buyerId&&norm(b.name)===norm(s.buyer))?s.buyerId:null);
+  Object.assign(s,linked);
+  check(await client.from('sales').update(toSale(s)).eq('id',s.id));
+  const b=state.buyers.find(b=>b.id===s.buyerId);
+  if (b&&!b.mobile&&s.contact) check(await client.from('buyers').update({mobile:s.contact}).eq('id',b.id));
+}
+async function removeSale(s) {
+  check(await client.from('sales').delete().eq('id',s.id));
+  const remaining=check(await client.from('sales').select('id').eq('car_id',s.carId).limit(1));
+  if (!remaining.length) check(await client.from('cars').update({status:'I samlingen'}).eq('id',s.carId));
+}
+async function writeBuyer(b,existed) {
+  if (existed) check(await client.from('buyers').update(buyerRow(b)).eq('id',b.id));
+  else check(await client.from('buyers').insert(buyerRow(b)));
+  // Bevar navn/mobil som opdaterede snapshots i historiske handler, ligesom i den gamle app.
+  check(await client.from('sales').update({buyer:b.name,contact:b.mobile||''}).eq('buyer_id',b.id));
+}
+async function removeBuyer(id) {
+  check(await client.from('buyers').delete().eq('id',id));
+}
+async function writeAndRefresh(action) {
+  try { await action(); await read(); return true; }
+  catch(error) {
+    try { await read(); } catch(_) {}
+    alert('Databasehandlingen fejlede: '+error.message+'\nKontrollér data i Supabase før du prøver igen.');
+    return false;
+  }
+}
+async function deleteAllIds(table,ids) {
+  for (let i=0;i<ids.length;i+=100)
+    check(await client.from(table).delete().in('id',ids.slice(i,i+100)));
+}
+function validateImport(s) {
+  if (!s||!Array.isArray(s.cars)||!Array.isArray(s.sales)||!Array.isArray(s.buyers)||
+      !Number.isSafeInteger(s.nextId)||s.nextId<1) throw Error('Ugyldigt backupformat.');
+  for (const type of ['cars','buyers','sales']) {
+    const ids=s[type].map(x=>x?.id);
+    if (ids.some(x=>typeof x!=='string'||!x)||new Set(ids).size!==ids.length)
+      throw Error('Ugyldige eller dublerede ID’er i '+type+'.');
+  }
+  const ids=new Set(s.cars.map(c=>c.id)),buyers=new Set(s.buyers.map(b=>b.id));
+  for (const c of s.cars) {
+    if (!statuses.includes(c.status||'I samlingen')||(c.notes||'').length>500||!Array.isArray(c.images||[]))
+      throw Error('Ugyldige data for modelbil '+c.id+'.');
+    if (!(Number(c.ask||0)>=0&&Number.isFinite(Number(c.ask||0)))) throw Error('Ugyldig annoncepris.');
+  }
+  for (const b of s.buyers) if (!norm(b.name)) throw Error('En køber mangler navn.');
+  for (const x of s.sales) {
+    if (!ids.has(x.carId)||(x.buyerId&&!buyers.has(x.buyerId))) throw Error('En handel henviser til en ukendt bil/køber.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||!Number.isFinite(Number(x.price))||Number(x.price)<0||
+        !Number.isFinite(Number(x.askPrice||0))||Number(x.askPrice||0)<0||(x.note||'').length>300)
+      throw Error('Ugyldig handel '+x.id+'.');
+  }
+}
+async function replaceFromBackup(s) {
+  validateImport(s);
+  // Flere tabeller kan ikke erstattes atomisk via browser-API'et. Gem derfor en eksport først.
+  await read();
+  await deleteAllIds('cars',state.cars.map(c=>c.id)); // CASCADE: handler og billeder
+  await deleteAllIds('buyers',state.buyers.map(b=>b.id));
+  for (const c of s.cars) check(await client.from('cars').insert(toCar(c)));
+  for (const b of s.buyers) check(await client.from('buyers').insert(buyerRow(b)));
+  for (const c of s.cars) await putImages(c.id,c.images||[]);
+  for (const x of s.sales) check(await client.from('sales').insert(toSale(x)));
+  const maxCarId=Math.max(0,...s.cars.map(c=>/^TG-(\d+)$/.test(c.id)?Number(c.id.slice(3)):0));
+  const n=Math.max(s.nextId,maxCarId+1);
+  check(await client.from('app_settings').upsert({id:1,next_id:n}));
+}
+
+let state={cars:[],sales:[],buyers:[],nextId:1},view='dashboard',current=null,tab='info',images=[],search='',filter='Alle';
+const options=(vals,selected)=>vals.map(v=>`<option ${v===selected?'selected':''}>${clean(v)}</option>`).join('');const carTitle=c=>[c.make,c.model].filter(Boolean).join(' ')||'Uidentificeret modelbil';const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('da-DK');const newBuyerId=()=>`KB-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+function go(v,id=null){view=v;current=id;$('#appFooter').hidden=v!=='dashboard';$('#topAction').hidden=['sales','newSale','buyers','buyerDetail','buyerEdit'].includes(v);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
+function setTitle(a,b){$('#title').textContent=a;$('#subtitle').textContent=b}
+function cover(c){return c.images?.length?`<img class="cover" alt="${clean(carTitle(c))}" src="${c.images[0]}">`:'<div class="nocover">🚗</div>'}
+function cards(items){return items.length?`<div class="grid">${items.map(c=>`<article class="card">${cover(c)}<div class="body"><span class="id">${clean(c.id)}${c.itemNumber?' · Varenr. '+clean(c.itemNumber):''}</span><h3>${clean(carTitle(c))}</h3><p>${clean([c.scale,c.manufacturer,c.color].filter(Boolean).join(' · ')||'Detaljer ikke angivet')}</p><span class="tag">${clean(c.status)}</span><div class="bar"><strong>${c.ask?money(c.ask):'Pris ikke angivet'}</strong><button class="button small" data-car="${clean(c.id)}">Åbn →</button></div></div></article>`).join('')}</div>`:'<div class="empty">Ingen modelbiler fundet.</div>'}
+function wireCards(){area.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{tab='info';go('detail',b.dataset.car)})}
+function dashboard(){setTitle('Overblik','Din digitale modelbilsgarage');let sold=state.cars.filter(c=>c.status==='Solgt').length,forSale=state.cars.filter(c=>['Klar til salg','Annonceret'].includes(c.status)).length,income=state.sales.reduce((a,s)=>a+Number(s.price||0),0);area.innerHTML=`<div class="stats"><div class="stat">Modelbiler<b>${state.cars.length}</b><span class="muted">Registreret</span></div><div class="stat">Til salg / klar<b>${forSale}</b><span class="muted">Aktuelle</span></div><div class="stat">Solgte<b>${sold}</b><span class="muted">Arkiverede</span></div><div class="stat">Salgsindtægt<b>${money(income)}</b><span class="muted">Registrerede handler</span></div></div><div class="bar"><h2>Senest registrerede modelbiler</h2><button id="seeAll" class="button">Se alle</button></div>`+cards([...state.cars].reverse().slice(0,6));$('#seeAll').onclick=()=>go('garage');wireCards()}
+function garage(){setTitle('Garagen','Søg og administrer dine modelbiler');area.innerHTML=`<div class="tools"><input id="search" placeholder="Søg i garagen, også varenummer" value="${clean(search)}" aria-label="Søg efter modelbil"><select id="filter" aria-label="Filter for status">${options(['Alle',...statuses],filter)}</select><span id="count" class="muted"></span></div><div id="carResults"></div>`;$('#search').oninput=e=>{search=e.target.value;drawCars()};$('#filter').onchange=e=>{filter=e.target.value;drawCars()};drawCars()}
+function drawCars(){let q=norm(search),filtered=state.cars.filter(c=>(filter==='Alle'||c.status===filter)&&(!q||[c.id,...carFields.map(([k])=>c[k]),c.location,c.notes].join(' ').toLocaleLowerCase('da-DK').includes(q)));$('#count').textContent=filtered.length+' fundet';$('#carResults').innerHTML=cards(filtered);wireCards()}
+// Stiangivelser er brugerens lokale præferencer, ikke direkte adgang til filsystemet.
+const PREF_KEY='toms-garage-import-paths-v1';
+const importKinds={product:'Produktdata',ad:'Salgsannonce',pricing:'Prissøgning'};
+function getPaths(){try{const x=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');return x&&typeof x==='object'?x:{}}catch{return {}}}
+function savePaths(x){localStorage.setItem(PREF_KEY,JSON.stringify(x))}
+function openJsonFile(callback){
+ const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';
+ picker.onchange=async()=>{const file=picker.files?.[0];if(!file)return;try{if(file.size>2*1024*1024)throw Error('JSON-filen må højst fylde 2 MB.');await callback(JSON.parse(await file.text()),file.name)}catch(err){alert('Import fejlede: '+err.message)}};
+ picker.click();
+}
+function productData(obj){
+ // Understøtter flade JSON-filer, {productData:{...}} og {fields:{key:{value:...}}}.
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Produktdata skal være et JSON-objekt.');
+ const source=obj.productData||obj.product||obj.fields||obj;
+ if(!source||typeof source!=='object'||Array.isArray(source))throw Error('Produktdata mangler.');
+ const aliases={item_number:'itemNumber',base_condition:'baseCondition',box_condition:'boxCondition',suggestedPrice:'ask',suggested_price:'ask',asking_price:'ask',country_of_origin:'countryOfOrigin',countryOfOrigin:'countryOfOrigin'};
+ const allowed=new Set([...carFields.map(x=>x[0]),'evidence','reference','concerns','notes','ask']);
+ const result={};for(const [key,raw] of Object.entries(source)){
+  const k=aliases[key]||key;if(!allowed.has(k))continue;
+  const val=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw.value:raw;
+  if(typeof val==='string'||typeof val==='number')result[k]=String(val).trim();
+ }
+ // Skill leverer dokumentation som fri tekst. Gem den sammen med kilden,
+ // mens den faste status angives som et ikke-verificeret forslag.
+ if(result.evidence&&!['Ukendt','Bekræftet på billeder','Bekræftet via kilde','Muligt, ikke bekræftet'].includes(result.evidence)){
+   const explanation=result.evidence;
+   result.evidence='Muligt, ikke bekræftet';
+   result.reference=[result.reference,explanation].filter(Boolean).join(' | ');
+ }
+ if(!Object.keys(result).length)throw Error('Ingen genkendelige produktfelter i filen.');
+ return result;
+}
+function importProductIntoForm(form){openJsonFile((obj,name)=>{
+ const values=productData(obj);let changed=0,skipped=0;
+ for(const [key,value] of Object.entries(values)){
+  const field=form.elements.namedItem(key);if(!field||!value)continue;
+  if(key==='ask'&&(!Number.isFinite(Number(value))||Number(value)<0)){skipped++;continue}
+  if(field.tagName==='SELECT'&&![...field.options].some(o=>o.value===value)){skipped++;continue}
+  if(field.value.trim()&&!(key==='evidence'&&field.value==='Ukendt')){skipped++;continue}
+  field.value=value;changed++;
+ }
+ $('#productImportStatus').textContent=name+': '+changed+' tomme felter udfyldt, '+skipped+' sprunget over. Gennemgå og gem selv.';
+});}
+function importAdIntoForm(){openJsonFile((obj,name)=>{
+ const data=obj.salesListing||obj.sales_listing||obj.listing||obj.ad||obj;
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Salgsannonce skal være et JSON-objekt.');
+ const title=data.title??data.headline??data.adTitle;
+ const body=data.description??data.body??data.adBody;
+ const price=data.asking_price??data.price??data.askPrice??data.suggestedPrice;
+ if(title===undefined&&body===undefined&&price===undefined)throw Error('Filen mangler title, description eller price.');
+ if(title!==undefined&&typeof title==='string')$('#adTitle').value=title.slice(0,200);
+ if(body!==undefined&&typeof body==='string')$('#adBody').value=body.slice(0,10000);
+ if(price!==undefined){const n=Number(price);if(!Number.isFinite(n)||n<0)throw Error('Ugyldig annoncepris.');$('#adPrice').value=n}
+ $('#adBody').dispatchEvent(new Event('input'));
+ $('#copyStatus').textContent='Importeret fra '+name+'. Kontrollér annoncen. Teksten er ikke gemt i databasen.';
+});}
+function thumbs(){let el=$('#thumbs');if(!el)return;el.innerHTML=images.map((src,i)=>`<div class="thumb"><img src="${src}" alt="Billede ${i+1}"><button type="button" aria-label="Fjern billede ${i+1}" data-del="${i}">×</button></div>`).join('');el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{images.splice(Number(b.dataset.del),1);thumbs()})}
+function editCar(){let c=state.cars.find(c=>c.id===current);images=(c?.images||[]).slice();setTitle(c?'Rediger modelbil':'Tilføj modelbil',c?'Internt ID: '+c.id:'Opret én samlet vare med flere billeder');area.innerHTML=`<form id="carForm"><div class="panel"><h2>📷 Billeder</h2><input id="uploads" type="file" accept="image/*" multiple><p class="hint">Alle billeder i denne upload knyttes til samme modelbil. Ingen automatisk billedanalyse.</p><div id="thumbs" class="thumbs"></div></div><div class="panel"><h2>Import af produktdata</h2><p class="hint">Indlæs produktdata fra en JSON-fil. Gennemgå felterne, og vælg Gem modelbil for at gemme direkte i Supabase.</p><button type="button" class="button" id="importProduct">Import af modelbil data</button><p class="hint" id="productImportStatus" role="status" aria-live="polite"></p></div><div class="panel"><h2>Produktdata</h2><div class="row">${carFields.map(([k,label])=>`<div class="field"><label for="fc_${k}">${label}</label><input id="fc_${k}" name="${k}" value="${clean(c?.[k])}" placeholder="Ikke angivet"></div>`).join('')}<div class="field"><label for="evidence">Dokumentationsstatus (samlet)</label><select name="evidence" id="evidence">${options(['Ukendt','Bekræftet på billeder','Bekræftet via kilde','Muligt, ikke bekræftet'],c?.evidence||'Ukendt')}</select></div><div class="field"><label for="reference">Dokumentation / kilde</label><input id="reference" name="reference" value="${clean(c?.reference)}"></div><div class="field"><label for="status">Status</label><select name="status" id="status">${options(statuses,c?.status||'I samlingen')}</select></div><div class="field"><label for="location">Placering</label><input id="location" name="location" value="${clean(c?.location)}"></div><div class="field"><label for="ask">Annoncepris (DKK, dit skøn)</label><input id="ask" name="ask" type="number" min="0" step="0.01" value="${clean(c?.ask??'')}"></div><div class="field"><label for="concerns">Kontrolpunkter / usikkerheder</label><textarea id="concerns" name="concerns">${clean(c?.concerns)}</textarea></div><div class="field wide"><label for="notes">Egne kommentarer (maks. 500 tegn)</label><textarea id="notes" name="notes" maxlength="500">${clean(c?.notes)}</textarea><span class="hint" id="noteCount"></span></div></div><div class="notice">Kun felter du selv har dokumenteret bør angives som bekræftede. Varenummer er din egen indtastning, adskilt fra TG-ID.</div></div><div class="actions"><button class="button primary" type="button" id="saveCarButton">Gem modelbil</button><span id="saveCarStatus" role="status" aria-live="polite" class="info"></span><button id="cancel" type="button" class="button">Annuller</button></div></form>`;thumbs();$('#importProduct').onclick=()=>importProductIntoForm($('#carForm'));$('#uploads').onchange=e=>{let files=[...e.target.files].filter(f=>f.type.startsWith('image/')),finished=0;files.forEach(f=>{let r=new FileReader();r.onload=()=>{images.push(r.result);if(++finished===files.length)thumbs()};r.onerror=()=>{if(++finished===files.length)thumbs()};r.readAsDataURL(f)});e.target.value=''};$('#notes').oninput=()=>$('#noteCount').textContent=$('#notes').value.length+'/500';$('#notes').dispatchEvent(new Event('input'));$('#cancel').onclick=()=>go(c?'detail':'garage',c?.id);$('#carForm').addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation()});$('#saveCarButton').onclick=async()=>{const form=$('#carForm'),status=$('#saveCarStatus'),btn=$('#saveCarButton');status.textContent='Kontrollerer formularen…';if(!form.reportValidity()){const bad=form.querySelector(':invalid');status.textContent='Ret venligst det ugyldige felt: '+(bad?.labels?.[0]?.textContent||bad?.name||'ukendt');return;}btn.disabled=true;status.textContent='Gemmer i Supabase…';try{let f=new FormData(form),target=c?{...c}:{id:'',created:new Date().toISOString()};for(let [k] of carFields)target[k]=String(f.get(k)||'').trim();for(let k of ['evidence','reference','status','location','concerns','notes'])target[k]=String(f.get(k)||'').trim();target.ask=Math.max(0,Number(f.get('ask'))||0);target.images=[...images];target.updated=new Date().toISOString();if(await writeAndRefresh(()=>writeCar(target,c))){status.textContent='Gemt i Supabase';tab='info';go('detail',target.id)}else status.textContent='Lagring fejlede. Se fejlbeskeden.';}catch(err){status.textContent='Fejl: '+err.message;console.error('Gem modelbil',err);}finally{btn.disabled=false;}}}
+function adText(c){
+ const facts=[];
+ if(c.manufacturer)facts.push('modelbilproducent: '+c.manufacturer);
+ if(c.year)facts.push('årgang: '+c.year);
+ if(c.series)facts.push('serie: '+c.series);
+ if(c.edition)facts.push('udgave: '+c.edition);
+ if(c.color)facts.push('farve: '+c.color);
+ const lines=[];
+ if(facts.length)lines.push('Oplysninger: '+facts.join(', ')+'.');
+ if(c.condition)lines.push('Modelbilens stand: '+c.condition+'.');
+ if(c.baseCondition)lines.push('Sokkel: '+c.baseCondition+'.');
+ if(c.boxCondition)lines.push('Æske: '+c.boxCondition+'.');
+ if(c.notes)lines.push(c.notes);
+ return lines.join('\n');
+}
+function detail(){let c=state.cars.find(x=>x.id===current);if(!c){go('garage');return}setTitle(carTitle(c),c.id+(c.itemNumber?' · Varenr. '+c.itemNumber:'')+' · '+c.status);area.innerHTML=`<div class="bar"><div class="actions"><button class="button" id="back">← Garagen</button><button class="button primary" id="edit">Rediger</button><button class="button danger" id="delete">Slet</button></div><span class="tag">${clean(c.status)}</span></div><div class="tabs">${[['info','Identifikation & stand'],['images','Billeder'],['pricing','Prissøgning'],['ad','Salgsannonce'],['transaction','Registrer salg']].map(([k,v])=>`<button class="button ${tab===k?'primary':''}" data-tab="${k}">${v}</button>`).join('')}</div><div id="detailBody"></div>`;$('#back').onclick=()=>go('garage');$('#edit').onclick=()=>go('edit',c.id);$('#delete').onclick=async()=>{if(!confirm('Slet bil og eventuelle tilhørende handler?'))return;if(await writeAndRefresh(()=>removeCar(c.id)))go('garage')};area.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;detail()});let el=$('#detailBody');if(tab==='info')el.innerHTML=`<div class="panel"><h2>Identifikation</h2><div class="tablewrap"><table><tr><th>Felt</th><th>Oplysning</th><th>Dokumentation</th></tr>${carFields.filter(([k])=>!['condition','baseCondition','boxCondition'].includes(k)).map(([k,v])=>`<tr><td>${v}</td><td>${clean(c[k]||'Ukendt')}</td><td>${k==='itemNumber'?'Egen indtastning':clean(c[k]?c.evidence||'Ukendt':'Ukendt')}</td></tr>`).join('')}</table></div><p class="hint">Kilde: ${clean(c.reference||'Ikke angivet')}. Dokumentationsstatus gælder samlet.</p></div><div class="panel"><h2>Stand og usikkerheder</h2><p>Modelbil: ${clean(c.condition||'Kan ikke afgøres ud fra billederne')}</p><p>Sokkel: ${clean(c.baseCondition||'Ukendt')}</p><p>Æske: ${clean(c.boxCondition||'Ukendt')}</p><h3>Kontrolpunkter</h3><p>${clean(c.concerns||'Ingen registreret')}</p><h3>Kommentar</h3><p>${clean(c.notes||'Ingen')}</p><p>Placering: ${clean(c.location||'Ikke angivet')}</p></div>`;else if(tab==='images')el.innerHTML=`<div class="panel"><h2>Billeder</h2>${c.images?.length?`<div class="grid">${c.images.map((src,i)=>`<img src="${src}" alt="Billede ${i+1}" style="width:100%;max-height:290px;object-fit:contain">`).join('')}</div>`:'<p>Ingen billeder.</p>'}</div>`;else if(tab==='pricing')el.innerHTML=`<div class="panel"><h2>Online prissøgning</h2><div class="notice">Ikke tilsluttet. Ingen priser, kilder eller valutakurser er verificeret.</div><button class="button" disabled>Online prissøgning (kommer senere)</button></div>`;else if(tab==='ad')advert(c);else saleForm(c,'detail')}
+function advert(c){const el=$('#detailBody');el.innerHTML=`<div class="panel"><h2>Marketplace-annonce</h2><div class="notice">Manuel annoncekladde baseret på registrerede oplysninger, ikke en AI-analyse. Kontrollér alle fakta og standen før offentliggørelse. Ingen prisresearch er udført.</div><div class="row"><div class="field"><label for="adTitle">Overskrift</label><input id="adTitle" value="${clean(carTitle(c)+(c.scale?' '+c.scale:''))}"></div><div class="field"><label for="adPrice">Annoncepris i DKK</label><input id="adPrice" min="0" step="0.01" type="number" value="${c.ask||''}"></div></div><label for="adBody">Annoncebeskrivelse (kan redigeres)</label><textarea id="adBody" style="min-height:235px">${clean(adText(c))}</textarea><div class="actions" style="margin-top:16px"><button class="button" id="importAd">📥 Importér salgsannonce (JSON)</button><button class="button primary" id="copyAd">📋 Kopier samlet annonce</button><button class="button" id="refreshAd">Gendan tekst fra modelbil</button></div><p class="hint" aria-live="polite" id="copyStatus"></p><h3>Tekst, der kopieres</h3><div class="preview" id="preview"></div></div>`;const combined=()=>[$('#adTitle').value.trim(),$('#adBody').value.trim(),$('#adPrice').value!==''?'Pris: '+money(Math.max(0,Number($('#adPrice').value)||0)):'Pris: Aftales'].filter(Boolean).join('\n\n');const update=()=>$('#preview').textContent=combined();$('#adBody').value=adText(c);for(let id of ['adTitle','adPrice','adBody'])$('#'+id).oninput=update;$('#refreshAd').onclick=()=>{$('#adTitle').value=carTitle(c)+(c.scale?' '+c.scale:'');$('#adPrice').value=c.ask||'';$('#adBody').value=adText(c);update()};$('#importAd').onclick=importAdIntoForm;$('#copyAd').onclick=async()=>{let text=combined();try{await navigator.clipboard.writeText(text);$('#copyStatus').textContent='Annoncen er kopieret og klar til at indsætte i Marketplace.'}catch{let t=$('#adBody');t.value=text;t.select();$('#copyStatus').textContent='Tryk Ctrl+C for at kopiere den markerede tekst.'}};update()}
+function findBuyer(id){return state.buyers.find(b=>b.id===id)}
+function buyerSelector(){return `<div class="field wide"><label for="buyerSelect">Vælg køber fra kartotek, eller opret ny ved at skrive navn</label><select id="buyerSelect" name="buyerSelect"><option value="">Ny køber</option>${state.buyers.map(b=>`<option value="${clean(b.id)}">${clean(b.name)}${b.mobile?' · '+clean(b.mobile):''}</option>`).join('')}</select></div>`}
+function wireBuyerSelector(){let sel=$('#buyerSelect'),name=$('[name=buyer]'),phone=$('[name=contact]');if(!sel)return;sel.onchange=()=>{let b=findBuyer(sel.value);name.value=b?.name||'';phone.value=b?.mobile||'';name.readOnly=!!b;phone.readOnly=!!b}}
+
+function saleForm(selected,origin){setTitle('Registrer salg','Vælg en modelbil og registrer handlen');let cars=state.cars.filter(c=>c.status!=='Solgt');if(!cars.length){const html='<div class="panel"><p>Ingen ikke-solgte modelbiler findes i garagen.</p><button class="button primary" id="backBtn">Tilføj en modelbil</button></div>';if(origin==='detail')$('#detailBody').innerHTML=html;else area.innerHTML=html;$('#backBtn').onclick=()=>go('edit');return}let html=`<form id="saleForm" class="panel"><h2>Ny handel</h2><div class="row"><div class="field wide"><label for="carId">Modelbil</label><select id="carId" name="carId">${cars.map(c=>`<option value="${clean(c.id)}" ${selected?.id===c.id?'selected':''}>${clean(c.id)} · ${c.itemNumber?'Varenr. '+clean(c.itemNumber)+' · ':''}${clean(carTitle(c))}</option>`).join('')}</select></div>${buyerSelector()}<div class="field"><label for="buyer">Køber / profilnavn</label><input id="buyer" name="buyer" required maxlength="120"></div><div class="field"><label for="contact">Mobil nr.</label><input id="contact" name="contact" type="tel" maxlength="50"></div><div class="field"><label for="askPrice">Annoncepris (DKK)</label><input id="askPrice" type="number" min="0" step="0.01" name="askPrice"></div><div class="field"><label for="price">Salgspris (DKK)</label><input id="price" type="number" name="price" min="0" step="0.01" required></div><div class="field"><label for="date">Salgsdato</label><input id="date" type="date" name="date" value="${new Date().toISOString().slice(0,10)}" required></div><div class="field"><label for="channel">Salgskanal</label><select id="channel" name="channel">${options(['Marketplace','DBA','Andet'],'Marketplace')}</select></div><div class="field"><label for="delivery">Levering</label><select id="delivery" name="delivery">${options(['Ikke angivet','Afhentet','Sendt'],'Ikke angivet')}</select></div><div class="field"><label for="paid">Betaling</label><select id="paid" name="paid">${options(['Betalt','Ikke betalt'],'Betalt')}</select></div><div class="field wide"><label for="saleNote">Bemærkning</label><input id="saleNote" name="note" maxlength="300"></div></div><div class="actions" style="margin-top:17px"><button class="button primary" type="submit">Gem salg</button><button class="button" type="button" id="cancelSale">Annuller</button></div></form>`;let region=origin==='detail'?$('#detailBody'):area;region.innerHTML=html;const selectedCar=()=>state.cars.find(c=>c.id===$('#carId').value);const setAsk=()=>{$('#askPrice').value=selectedCar()?.ask||''};$('#carId').onchange=setAsk;setAsk();wireBuyerSelector();$('#cancelSale').onclick=()=>go(origin==='detail'?'detail':'sales',origin==='detail'?selected?.id:null);$('#saleForm').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),c=state.cars.find(c=>c.id===f.get('carId'));if(!c||c.status==='Solgt'){alert('Denne modelbil kan ikke sælges igen.');return}let ask=Number(f.get('askPrice')||0),price=Number(f.get('price'));if(!Number.isFinite(ask)||ask<0||!Number.isFinite(price)||price<0){alert('Priserne skal være positive beløb eller nul.');return}if(!confirm('Registrer salget af '+carTitle(c)+'?'))return;let sale={id:'S-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),carId:c.id,carName:carTitle(c),itemNumber:c.itemNumber||'',askPrice:ask,price};for(let k of ['buyer','contact','date','channel','delivery','paid','note'])sale[k]=String(f.get(k)||'').trim();if(await writeAndRefresh(()=>createSale(sale,String(f.get('buyerSelect')||''),c.status)))go('sales')}}
+function sales(){setTitle('Handler','Oversigt over køb og salg');area.innerHTML=`<div class="bar"><h2>Salgsarkiv</h2><button class="button primary" id="newSale">+ Registrer salg</button></div><div class="panel">${state.sales.length?`<div class="tablewrap"><table><thead><tr><th>Salgsdato</th><th>Modelbil / varenummer</th><th>Køber</th><th>Annoncepris</th><th>Salgspris</th><th>Betaling</th><th>Handling</th></tr></thead><tbody>${[...state.sales].reverse().map(s=>`<tr><td>${clean(s.date||'')}</td><td>${clean(s.carName)}<br><span class="id">${clean(s.itemNumber||'')}</span></td><td>${clean(s.buyer)}</td><td>${s.askPrice!=null?money(s.askPrice):'Ikke angivet'}</td><td>${money(s.price)}</td><td>${clean(s.paid||'')}</td><td><button class="button small" data-sale="${clean(s.id)}">Rediger</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ingen handler registreret endnu.</div>'}</div>`;$('#newSale').onclick=()=>go('newSale');area.querySelectorAll('[data-sale]').forEach(b=>b.onclick=()=>go('saleEdit',b.dataset.sale))}
+function saleEdit(){let s=state.sales.find(s=>s.id===current);if(!s){go('sales');return}setTitle('Rediger handel',s.carName);area.innerHTML=`<form class="panel" id="saleEdit"><div class="row">${[['buyer','Køber'],['contact','Mobil nr.'],['askPrice','Annoncepris'],['price','Salgspris'],['date','Salgsdato'],['channel','Salgskanal'],['delivery','Levering'],['paid','Betaling'],['note','Bemærkning']].map(([k,label])=>`<div class="field"><label for="s_${k}">${label}</label><input id="s_${k}" name="${k}" ${['askPrice','price'].includes(k)?'type="number" step="0.01" min="0"':k==='date'?'type="date"':''} value="${clean(s[k])}"></div>`).join('')}</div><div class="actions"><button class="button primary" type="submit">Gem ændringer</button><button class="button" type="button" id="cancelEditSale">Tilbage</button><button class="button danger" type="button" id="removeSale">Slet handel</button></div></form>`;$('#cancelEditSale').onclick=()=>go('sales');$('#saleEdit').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),target={...s};for(let k of saleFields)target[k]=String(f.get(k)||'').trim();let p=Number(target.price),a=Number(target.askPrice);if(!Number.isFinite(p)||p<0||!Number.isFinite(a)||a<0){alert('Indtast gyldige ikke-negative priser.');return}target.price=p;target.askPrice=a;if(await writeAndRefresh(()=>changeSale(target)))go('sales')};$('#removeSale').onclick=async()=>{if(!confirm('Slet denne handel?'))return;if(await writeAndRefresh(()=>removeSale(s)))go('sales')}}
+function buyers(){setTitle('Køberkartotek','Købere og deres købshistorik');area.innerHTML=`<div class="bar"><h2>Købere (${state.buyers.length})</h2><button class="button primary" id="addBuyer">+ Tilføj køber</button></div><div class="panel"><label for="buyerSearch">Søg efter køber</label><input placeholder="Søg navn, mobil nr., e-mail, adresse" id="buyerSearch"><div id="buyerResults" style="margin-top:16px"></div></div>`;const draw=()=>{let q=norm($('#buyerSearch').value),list=state.buyers.filter(b=>[b.name,b.mobile,b.email,b.address].join(' ').toLocaleLowerCase('da-DK').includes(q));$('#buyerResults').innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>Navn</th><th>Mobil nr.</th><th>E-mail</th><th>Adresse</th><th>Antal biler</th><th></th></tr></thead><tbody>${list.map(b=>`<tr><td>${clean(b.name)}</td><td>${clean(b.mobile||'')}</td><td>${clean(b.email||'')}</td><td>${clean(b.address||'')}</td><td>${state.sales.filter(s=>s.buyerId===b.id).length}</td><td><button class="button small" data-buyer="${clean(b.id)}">Se køb</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ingen købere</div>';area.querySelectorAll('[data-buyer]').forEach(b=>b.onclick=()=>go('buyerDetail',b.dataset.buyer))};draw();$('#buyerSearch').oninput=draw;$('#addBuyer').onclick=()=>go('buyerEdit')}
+function buyerDetail(){let b=findBuyer(current);if(!b){go('buyers');return}let ss=state.sales.filter(s=>s.buyerId===b.id);setTitle(b.name,ss.length+' modelbiler købt');area.innerHTML=`<div class="actions"><button id="backBuyers" class="button">← Køberkartotek</button><button id="editBuyer" class="button primary">Rediger kontakt</button></div><div class="panel"><h2>Kontakt</h2><p>Mobil nr.: ${clean(b.mobile||'Ikke angivet')}</p><p>E-mail: ${clean(b.email||'Ikke angivet')}</p><p>Adresse: ${clean(b.address||'Ikke angivet').replace(/\n/g,'<br>')}</p></div><div class="panel"><h2>Købte biler (${ss.length})</h2>${ss.length?`<div class="tablewrap"><table><thead><tr><th>Salgsdato</th><th>Modelbil</th><th>Varenummer</th><th>Annoncepris</th><th>Salgspris</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${clean(s.date)}</td><td>${clean(s.carName)}</td><td>${clean(s.itemNumber||'')}</td><td>${money(s.askPrice)}</td><td>${money(s.price)}</td></tr>`).join('')}</tbody></table></div><p>Samlet købsbeløb: <b>${money(ss.reduce((a,s)=>a+Number(s.price||0),0))}</b></p>`:'<p>Ingen køb endnu.</p>'}</div>`;$('#backBuyers').onclick=()=>go('buyers');$('#editBuyer').onclick=()=>go('buyerEdit',b.id)}
+function buyerEdit(){let b=findBuyer(current);setTitle(b?'Rediger køber':'Tilføj køber','Køberkartotek');area.innerHTML=`<form class="panel" id="buyerForm"><h2>Kontaktoplysninger</h2><div class="row">${[['name','Navn / profilnavn'],['mobile','Mobil nr.'],['email','E-mail'],['address','Adresse']].map(([k,label])=>`<div class="field ${k==='address'?'wide':''}"><label for="b_${k}">${label}</label>${k==='address'?`<textarea id="b_${k}" name="${k}" maxlength="400">${clean(b?.[k])}</textarea>`:`<input id="b_${k}" name="${k}" ${k==='email'?'type="email"':k==='mobile'?'type="tel"':''} ${k==='name'?'required':''} value="${clean(b?.[k])}" maxlength="180">`}</div>`).join('')}</div><div class="actions"><button class="button primary">Gem køber</button><button type="button" id="cancelBuyer" class="button">Annuller</button>${b?'<button class="button danger" type="button" id="removeBuyer">Slet køber</button>':''}</div></form>`;$('#cancelBuyer').onclick=()=>go(b?'buyerDetail':'buyers',b?.id);$('#buyerForm').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),t=b?{...b}:{id:newBuyerId()};for(let k of buyerFields)t[k]=String(f.get(k)||'').trim();if(!t.name){alert('Navn skal udfyldes');return}if(await writeAndRefresh(()=>writeBuyer(t,!!b)))go('buyerDetail',t.id)};if(b)$('#removeBuyer').onclick=async()=>{if(state.sales.some(s=>s.buyerId===b.id)){alert('Køberen er knyttet til handler og kan ikke slettes endnu.');return}if(!confirm('Slet køberen?'))return;if(await writeAndRefresh(()=>removeBuyer(b.id)))go('buyers')}}
+function settings(){setTitle('Indstillinger','Supabase og backup');area.innerHTML=`<div class="panel"><h2>Backup</h2><p>Gem alle modelbiler, billeder, købere og handler i én JSON-fil. En import erstatter alle data i Supabase. Download og gem en backup inden import.</p><div class="actions"><button class="button" id="refresh">Opdatér fra Supabase</button><button class="button primary" id="export">Eksportér backup</button><button class="button" id="import">Importér backup</button></div></div><div class="panel"><h2>Filplaceringer til import</h2><p>Angiv dine foretrukne mapper eller filnavne. De gemmes kun i denne browser som hjælp til at finde filer. Af sikkerhedshensyn kan en web-app ikke åbne en lokal sti automatisk; vælg filen via Importér-knappen.</p><div class="row">${Object.entries(importKinds).map(([key,label])=>`<div class="field"><label for="path_${key}">${label}</label><input id="path_${key}" placeholder="F.eks. Dokumenter/Toms Garage/${key}" value="${clean(getPaths()[key]||'')}"></div>`).join('')}</div><div class="actions"><button class="button primary" id="savePaths">Gem filplaceringer</button></div><p class="hint" id="pathsStatus" role="status" aria-live="polite"></p><p class="hint">Produktdata importeres under Tilføj modelbil. Salgsannoncer importeres under Salgsannonce på en modelbil. Prissøgning er endnu ikke implementeret.</p></div><div class="panel"><h2>Om denne prototype</h2><p>Data hentes og gemmes i Supabase-tabellerne cars, car_images, buyers, sales og app_settings. Billeder gemmes som base64 i car_images. Import sker via flere databasekald og er ikke atomisk: Ved netværksfejl kan en import være delvist gennemført. Begræns adgangen med login og RLS før brug med rigtige personoplysninger.</p><div class="notice">AI-billedanalyse, prisresearch og Facebook-publicering er ikke aktiveret. Backup indeholder eventuelle personoplysninger: opbevar den sikkert.</div></div>`;$('#savePaths').onclick=()=>{const x={};for(const key of Object.keys(importKinds))x[key]=$('#path_'+key).value.trim();savePaths(x);$('#pathsStatus').textContent='Filplaceringer gemt i denne browser.'};$('#refresh').onclick=async()=>{try{await read();render()}catch(err){alert('Data kunne ikke hentes: '+err.message)}};$('#export').onclick=async()=>{try{await read()}catch(err){alert('Backup kunne ikke hentes: '+err.message);return}const blob=new Blob([JSON.stringify({product:'Toms Garage',version:6,exported:new Date().toISOString(),state})],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='toms-garage-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('#import').onclick=()=>$('#importFile').click()}
+$('#importFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const obj=JSON.parse(await file.text()),s=obj.state;if(!s||!Array.isArray(s.cars)||!Array.isArray(s.sales)||!Number.isSafeInteger(s.nextId))throw Error('Ugyldigt backupformat');s.buyers??=[];for(const sale of s.sales){if(sale.buyerId&&s.buyers.some(b=>b.id===sale.buyerId))continue;let b=s.buyers.find(b=>norm(b.name)===norm(sale.buyer));if(!b&&norm(sale.buyer)){b={id:newBuyerId(),name:sale.buyer,mobile:sale.contact||'',email:'',address:''};s.buyers.push(b)}sale.buyerId=b?.id||null;if(sale.askPrice===undefined)sale.askPrice=s.cars.find(c=>c.id===sale.carId)?.ask||0}validateImport(s);if(!confirm('Erstat ALLE aktuelle data i Supabase med backupfilens data? Dette kan ikke fortrydes.'))return;if(await writeAndRefresh(()=>replaceFromBackup(s))){go('dashboard');alert('Backup importeret i Supabase')}}catch(err){alert('Import fejlede: '+err.message)}};
+function render(){if(view==='dashboard')dashboard();else if(view==='garage')garage();else if(view==='edit')editCar();else if(view==='detail')detail();else if(view==='sales')sales();else if(view==='newSale')saleForm(null,'sales');else if(view==='saleEdit')saleEdit();else if(view==='buyers')buyers();else if(view==='buyerDetail')buyerDetail();else if(view==='buyerEdit')buyerEdit();else settings()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));$('#topAction').onclick=()=>go('edit');
+(async()=>{try{connect();await read();render()}catch(err){setTitle('Databasefejl','Forbindelsen til Supabase kunne ikke oprettes');area.innerHTML='<div class="notice">'+clean(err.message)+'</div>'}})();
+})();
+</script></body></html>
