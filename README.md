@@ -1,2 +1,0 @@
-# garage
-Toms Garage
